@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Payslip Generator - ABC English Medium High School</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1c2130;--mut:#667085;--line:#dfe3ec;--acc:#2f5bea;--accink:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12141b;--card:#1b1f2a;--ink:#eceff6;--mut:#9aa3b5;--line:#2b3140;--acc:#6f93ff;--accink:#0c1020}}
+:root[data-theme="dark"]{--bg:#12141b;--card:#1b1f2a;--ink:#eceff6;--mut:#9aa3b5;--line:#2b3140;--acc:#6f93ff;--accink:#0c1020}
+html{color-scheme:light dark;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+h2{font-size:15px;margin:0 0 10px;color:var(--acc)}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+input{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.logo-picker{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
+.logo-card{border:2px solid var(--line);border-radius:11px;padding:8px;background:var(--bg);cursor:pointer;text-align:center;transition:border-color .15s,transform .15s}
+.logo-card:hover{border-color:var(--acc)}
+.logo-card.active{border-color:var(--acc);box-shadow:0 0 0 2px rgba(47,91,234,.18)}
+.logo-card img{width:100%;height:64px;object-fit:contain;background:#fff;border-radius:7px;padding:4px;border:1px solid var(--line)}
+.logo-card span{display:block;font-size:11px;color:var(--mut);margin-top:5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.emp-item{border:1px solid var(--line);border-radius:10px;padding:8px;background:rgba(127,140,170,0.04)}
+.emp-top{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.emp-label-inp{font-size:12px;font-weight:600;color:var(--mut);padding:6px 8px;border-radius:7px}
+.col-head-row{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-bottom:8px}
+.col-head-inp{font-weight:600;font-size:13px;background:rgba(47,91,234,0.07);border-color:rgba(47,91,234,0.28)}
+.row{display:grid;grid-template-columns:1.4fr 1fr auto;gap:8px;margin-bottom:8px;align-items:center}
+.del-btn{background:transparent;border:1px solid var(--line);color:#d93848;padding:8px 10px;border-radius:8px;font-weight:700;line-height:1}
+.del-btn:hover{background:rgba(217,56,72,0.1)}
+.hint{font-size:12px;color:var(--mut);margin:4px 0 0}
+.up{display:flex;align-items:center;gap:10px;margin-top:6px}
+.up img{height:44px;max-width:120px;object-fit:contain;border:1px solid var(--line);border-radius:6px;background:#fff;display:none}
+button{font:inherit;border:0;border-radius:10px;padding:10px 14px;cursor:pointer}
+.sec{background:transparent;border:1px dashed var(--acc);color:var(--acc)}
+.pri{width:100%;background:var(--acc);color:var(--accink);font-weight:600;padding:14px;font-size:17px}
+.tot{display:flex;justify-content:space-between;font-weight:600;border-top:1px solid var(--line);padding-top:8px;margin-top:6px}
+.net{font-size:19px;text-align:center;margin:4px 0 12px;font-weight:700;color:var(--acc)}
+#msg{text-align:center;color:var(--mut);font-size:13px;min-height:18px;margin-top:8px}
+@media (max-width:600px){.g,.logo-picker{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>🧾 Payslip Generator</h1>
+
+<section>
+<h2>1. School details &amp; logos</h2>
+<label for="school">School name</label>
+<input id="school" value="ABC ENGLISH MEDIUM HIGH SCHOOL" placeholder="School name">
+<label for="addr">Address / phone</label>
+<input id="addr" value="Piduguralla, Palnadu District, Andhra Pradesh - 522413" placeholder="Address, phone, email">
+<label for="affil">CBSE affiliation (printed below address)</label>
+<input id="affil" value="Affiliated to CBSE, New Delhi | Affiliation No. 130689" placeholder="Affiliation details">
+
+<label>Select a built-in school logo</label>
+<div class="logo-picker" id="presetLogos">
+  <div class="logo-card active" data-key="full" title="ABC School Full Logo (6).png">
+    <img id="preset_full" alt="ABC School Full Logo">
+    <span>ABC Full Logo</span>
+  </div>
+  <div class="logo-card" data-key="shield" title="fb964d9a-1875-4d9f-875f-d8eaf7b36abf (1).png">
+    <img id="preset_shield" alt="ABC Shield Logo">
+    <span>ABC Shield (1982)</span>
+  </div>
+  <div class="logo-card" data-key="years45" title="45.png">
+    <img id="preset_years45" alt="ABC 45 Years Logo">
+    <span>ABC 45 Years</span>
+  </div>
+</div>
+
+<label>Or upload a custom logo</label>
+<div class="up"><input type="file" id="logoF" accept="image/*"><img id="logoP" alt="Logo preview"></div>
+<label>Letterpad (full A4 page image - optional)</label>
+<div class="up"><input type="file" id="padF" accept="image/*"><img id="padP" alt="Letterpad preview"></div>
+<p class="hint">No letterpad image? Leave it empty: the app creates a letterpad automatically from your selected logo, school name, address, and CBSE affiliation.</p>
+<div class="g">
+<div><label for="pc">Letterpad colour</label><input id="pc" type="color" value="#1f3c88"></div>
+<div><label>Options</label><label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin:4px 0"><input type="checkbox" id="wm" checked style="width:auto">Logo watermark</label><label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin:4px 0"><input type="checkbox" id="ft" checked style="width:auto">Address in footer</label></div>
+</div>
+<button class="sec" type="button" id="lpb" style="width:100%;margin-top:10px">Download blank letterpad PDF</button>
+<label for="top">Payslip starts this far from top of page (mm)</label><input id="top" type="number" value="54" min="10" max="150">
+<label for="bot">Keep this much space at bottom (mm)</label><input id="bot" type="number" value="20" min="0" max="80">
+</section>
+
+<section>
+<h2>2. Employee details (Edit any column label or value)</h2>
+<div class="g" id="empGrid"></div>
+<button class="sec" type="button" id="addEmp" style="margin-top:10px">+ Add employee field</button>
+</section>
+
+<section>
+<h2>3. Earnings (Edit column headings &amp; rows)</h2>
+<div class="col-head-row">
+  <input id="earnColTitle" class="col-head-inp" value="Earnings" placeholder="Earnings column heading">
+  <input id="earnColAmt" class="col-head-inp" value="Amount (Rs.)" placeholder="Amount column heading">
+</div>
+<div id="earn"></div>
+<button class="sec" type="button" id="addE">+ Add earning</button>
+<div class="tot"><span>Total earnings (Gross)</span><span id="te">0.00</span></div>
+</section>
+
+<section>
+<h2>4. Deductions (Edit column headings &amp; rows)</h2>
+<div class="col-head-row">
+  <input id="dedColTitle" class="col-head-inp" value="Deductions" placeholder="Deductions column heading">
+  <input id="dedColAmt" class="col-head-inp" value="Amount (Rs.)" placeholder="Amount column heading">
+</div>
+<div id="ded"></div>
+<button class="sec" type="button" id="addD">+ Add deduction</button>
+<div class="tot"><span>Total deductions</span><span id="td">0.00</span></div>
+</section>
+
+<div class="net">Net In-Hand Pay: Rs. <span id="np">0.00</span></div>
+<button class="pri" type="button" id="gen">⬇ Generate Payslip PDF</button>
+<div id="msg"></div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+let logo=null,pad=null;
+const presetAssets={};
+const fmt=n=>(+n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+function bakePresetLogo(key, drawFn, w, h){
+  const c=document.createElement('canvas');
+  c.width=w;c.height=h;
+  const ctx=c.getContext('2d');
+  drawFn(ctx,w,h);
+  const obj={data:c.toDataURL('image/png'),w,h,fmt:'PNG'};
+  presetAssets[key]=obj;
+  const imgEl=$('preset_'+key);
+  if(imgEl)imgEl.src=obj.data;
+}
+
+function drawLaurel(ctx,cx,cy,rx,ry,dir,color){
+  ctx.save();
+  ctx.fillStyle=color;
+  ctx.strokeStyle=color;
+  ctx.lineWidth=6;
+  ctx.beginPath();
+  if(dir<0){
+    ctx.arc(cx,cy,rx,Math.PI*0.62,Math.PI*1.32,false);
+  }else{
+    ctx.arc(cx,cy,rx,-Math.PI*0.32,Math.PI*0.38,false);
+  }
+  ctx.stroke();
+  for(let i=0;i<11;i++){
+    const t=i/10;
+    const ang=dir<0 ? (Math.PI*0.65 + t*(Math.PI*0.64)) : (-Math.PI*0.29 + t*(Math.PI*0.64));
+    const px=cx + rx*Math.cos(ang);
+    const py=cy + ry*Math.sin(ang);
+    ctx.save();
+    ctx.translate(px,py);
+    ctx.rotate(ang + dir*(Math.PI*0.35));
+    ctx.beginPath();
+    ctx.ellipse(0,0,18,7,0,0,Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function drawStar(ctx,cx,cy,spikes,outerR,innerR,color){
+  let rot=Math.PI/2*3;
+  const step=Math.PI/spikes;
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(cx,cy-outerR);
+  for(let i=0;i<spikes;i++){
+    ctx.lineTo(cx+Math.cos(rot)*outerR,cy+Math.sin(rot)*outerR);
+    rot+=step;
+    ctx.lineTo(cx+Math.cos(rot)*innerR,cy+Math.sin(rot)*innerR);
+    rot+=step;
+  }
+  ctx.closePath();
+  ctx.fillStyle=color;
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawShieldEmblem(ctx,cx,topY,scale){
+  const purple='#4d146e', orange='#f58216';
+  ctx.save();
+  ctx.translate(cx,topY);
+  ctx.scale(scale,scale);
+
+  ctx.fillStyle=purple;
+  ctx.beginPath();
+  ctx.moveTo(0,0);
+  ctx.quadraticCurveTo(85,22,125,38);
+  ctx.quadraticCurveTo(128,145,0,222);
+  ctx.quadraticCurveTo(-128,145,-125,38);
+  ctx.quadraticCurveTo(-85,22,0,0);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle='#ffffff';
+  ctx.beginPath();
+  ctx.moveTo(0,14);
+  ctx.quadraticCurveTo(73,34,109,48);
+  ctx.quadraticCurveTo(111,136,0,204);
+  ctx.quadraticCurveTo(-111,136,-109,48);
+  ctx.quadraticCurveTo(-73,34,0,14);
+  ctx.closePath();
+  ctx.fill();
+
+  drawStar(ctx,-34,54,5,10,4.5,orange);
+  drawStar(ctx,0,48,5,13,5.5,orange);
+  drawStar(ctx,34,54,5,10,4.5,orange);
+
+  ctx.fillStyle=orange;
+  ctx.beginPath();
+  ctx.arc(-28,96,38,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.strokeStyle=purple;
+  ctx.lineWidth=7;
+  ctx.beginPath();
+  ctx.arc(0,88,24,Math.PI*0.15,Math.PI*0.85,false);
+  ctx.stroke();
+
+  ctx.fillStyle=purple;
+  ctx.beginPath();
+  ctx.moveTo(0,114);
+  ctx.quadraticCurveTo(-45,86,-76,94);
+  ctx.lineTo(-76,144);
+  ctx.quadraticCurveTo(-36,134,0,156);
+  ctx.quadraticCurveTo(36,134,76,144);
+  ctx.lineTo(76,94);
+  ctx.quadraticCurveTo(45,86,0,114);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle=purple;
+  ctx.beginPath();
+  ctx.moveTo(-98,148);
+  ctx.lineTo(98,148);
+  ctx.quadraticCurveTo(60,185,0,214);
+  ctx.quadraticCurveTo(-60,185,-98,148);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle='#ffffff';
+  ctx.font='900 42px Georgia, serif';
+  ctx.textAlign='center';
+  ctx.fillText('ABC',0,182);
+  ctx.font='700 13px sans-serif';
+  ctx.fillText('SINCE 1982',0,198);
+
+  drawLaurel(ctx,0,130,136,120,-1,orange);
+  drawLaurel(ctx,0,130,136,120,1,orange);
+
+  ctx.restore();
+}
+
+bakePresetLogo('full',(ctx,w,h)=>{
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h);
+  drawShieldEmblem(ctx,145,25,1.05);
+  ctx.fillStyle='#4d146e';
+  ctx.font='900 132px Georgia, serif';
+  ctx.textAlign='left';
+  ctx.fillText('ABC',305,145);
+  ctx.fillStyle='#4d146e';
+  ctx.font='700 34px sans-serif';
+  ctx.fillText('Making Students Future-Ready',310,192);
+  ctx.font='700 22px sans-serif';
+  ctx.fillText('P I D U G U R A L L A  -  5 2 2 4 1 3',312,226);
+  ctx.fillStyle='#f58216';
+  ctx.fillRect(85,250,795,52);
+  ctx.fillStyle='#ffffff';
+  ctx.font='800 24px sans-serif';
+  ctx.textAlign='center';
+  ctx.fillText('Affiliated to CBSE, New Delhi | Affiliation No. 130689',482,285);
+},920,320);
+
+bakePresetLogo('shield',(ctx,w,h)=>{
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h);
+  drawShieldEmblem(ctx,260,30,1.65);
+},520,460);
+
+bakePresetLogo('years45',(ctx,w,h)=>{
+  const purple='#3b0d59', orange='#f57c00';
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h);
+  drawStar(ctx,185,95,5,18,8,purple);
+  drawStar(ctx,260,72,5,28,12,purple);
+  drawStar(ctx,335,95,5,18,8,purple);
+  drawLaurel(ctx,260,220,185,185,-1,orange);
+  drawLaurel(ctx,260,220,185,185,1,orange);
+  ctx.fillStyle=purple;
+  ctx.font='900 54px Georgia, serif';
+  ctx.textAlign='center';
+  ctx.fillText('ABC',260,152);
+  ctx.font='900 132px sans-serif';
+  ctx.fillText('45',260,262);
+  ctx.font='800 22px sans-serif';
+  ctx.fillText('YEARS OF EXCELLENCE',260,304);
+  ctx.fillStyle=purple;
+  ctx.beginPath();
+  ctx.moveTo(65,332);
+  ctx.quadraticCurveTo(260,435,455,332);
+  ctx.lineTo(440,378);
+  ctx.quadraticCurveTo(260,472,80,378);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle='#ffffff';
+  ctx.font='800 18px sans-serif';
+  ctx.fillText('ADVENTURE   •   BRILLIANCE   •   CHARACTER',260,406);
+},520,460);
+
+function selectPreset(key){
+  if(!presetAssets[key])return;
+  logo=presetAssets[key];
+  $('logoP').src=logo.data;
+  $('logoP').style.display='block';
+  document.querySelectorAll('.logo-card').forEach(c=>c.classList.toggle('active',c.dataset.key===key));
+  try{localStorage.setItem('payslip_selected_preset',key);}catch(e){}
+}
+
+document.querySelectorAll('.logo-card').forEach(card=>{
+  card.onclick=()=>selectPreset(card.dataset.key);
+});
+
+const now=new Date();
+const defaultMonth=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+
+function addEmpField(labelText, valText, inputType){
+  const box=document.createElement('div');
+  box.className='emp-item';
+
+  const topBar=document.createElement('div');
+  topBar.className='emp-top';
+
+  const lblInp=document.createElement('input');
+  lblInp.type='text';
+  lblInp.className='emp-label-inp';
+  lblInp.value=labelText||'Custom Field';
+  lblInp.placeholder='Column / Field label';
+
+  const delBtn=document.createElement('button');
+  delBtn.type='button';
+  delBtn.className='del-btn';
+  delBtn.title='Remove field';
+  delBtn.textContent='✕';
+  delBtn.onclick=()=>box.remove();
+
+  topBar.append(lblInp, delBtn);
+
+  const valInp=document.createElement('input');
+  valInp.type=inputType||'text';
+  valInp.className='emp-val-inp';
+  valInp.value=valText||'';
+  valInp.placeholder='Enter value';
+
+  box.append(topBar, valInp);
+  $('empGrid').append(box);
+}
+
+[
+  ['Employee name', 'Avula Sureshkumar', 'text'],
+  ['Employee ID', 'ABC-001125', 'text'],
+  ['Designation', 'AI Faculty & IT Coordinator', 'text'],
+  ['Department', 'Artificial Intelligence & IT', 'text'],
+  ['Pay month', defaultMonth, 'month'],
+  ['Date of joining', '2025-06-01', 'date'],
+  ['Working days', '31', 'number'],
+  ['Days paid', '31', 'number'],
+  ['Bank name', '', 'text'],
+  ['Account number', '', 'text'],
+  ['PAN', '', 'text']
+].forEach(f=>addEmpField(f[0],f[1],f[2]));
+
+$('addEmp').onclick=()=>addEmpField('Custom Column','','text');
+
+function addRow(list,label,val){
+  const r=document.createElement('div');r.className='row';
+  const a=document.createElement('input');a.placeholder='Name';a.value=label||'';
+  const b=document.createElement('input');b.type='number';b.min='0';b.step='0.01';b.placeholder='Amount';b.inputMode='decimal';
+  if(val!==undefined && val!=='') b.value=val;
+  const del=document.createElement('button');del.type='button';del.className='del-btn';del.title='Remove row';del.textContent='✕';
+  del.onclick=()=>{r.remove();calc();};
+  r.append(a,b,del);$(list).append(r);
+}
+
+[
+  ['Basic Pay', 27600],
+  ['HRA', 11040],
+  ['DA', 5520],
+  ['Conveyance', 3000],
+  ['Medical Allowance', 2500],
+  ['Special Allowance', 18860]
+].forEach(x=>addRow('earn',x[0],x[1]));
+
+[
+  ['PF', 3320],
+  ['Professional Tax', 200],
+  ['ESI', ''],
+  ['TDS', ''],
+  ['Loan / Advance', '']
+].forEach(x=>addRow('ded',x[0],x[1]));
+
+$('addE').onclick=()=>addRow('earn','','');
+$('addD').onclick=()=>addRow('ded','','');
+
+const rows=l=>[...$(l).children].map(r=>[r.children[0].value.trim(),parseFloat(r.children[1].value)||0]).filter(x=>x[0]&&x[1]>0);
+function calc(){
+  const e=rows('earn').reduce((s,x)=>s+x[1],0),d=rows('ded').reduce((s,x)=>s+x[1],0);
+  $('te').textContent=fmt(e);$('td').textContent=fmt(d);$('np').textContent=fmt(e-d);
+  return [e,d];
+}
+document.addEventListener('input',calc);
+
+function loadImg(file,isPad){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onerror=rej;
+    r.onload=()=>{
+      const im=new Image();im.onerror=rej;
+      im.onload=()=>{
+        const s=Math.min(1,(isPad?1600:500)/Math.max(im.width,im.height)),c=document.createElement('canvas');
+        c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+        const x=c.getContext('2d');
+        if(isPad){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);}
+        x.drawImage(im,0,0,c.width,c.height);
+        res({data:c.toDataURL(isPad?'image/jpeg':'image/png',.92),w:c.width,h:c.height,fmt:isPad?'JPEG':'PNG'});
+      };
+      im.src=r.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+
+function bindUp(fid,pid,isPad){
+  $(fid).onchange=async e=>{
+    const f=e.target.files[0];if(!f)return;
+    try{
+      const o=await loadImg(f,isPad);
+      if(isPad){pad=o;try{localStorage.setItem('payslip_pad',JSON.stringify(o));}catch(err){}}
+      else{
+        logo=o;
+        document.querySelectorAll('.logo-card').forEach(c=>c.classList.remove('active'));
+        try{localStorage.setItem('payslip_logo',JSON.stringify(o));}catch(err){}
+      }
+      const p=$(pid);p.src=o.data;p.style.display='block';
+    }catch(err){$('msg').textContent='Could not read that image. Try a PNG or JPG.';}
+  };
+}
+bindUp('logoF','logoP',false);
+bindUp('padF','padP',true);
+
+try{
+  const s=JSON.parse(localStorage.getItem('payslip_school')||'null');
+  if(s){
+    if(s.n)$('school').value=s.n;
+    if(s.a)$('addr').value=s.a;
+    if(s.af)$('affil').value=s.af;
+  }
+  const savedPreset=localStorage.getItem('payslip_selected_preset');
+  const savedLogo=JSON.parse(localStorage.getItem('payslip_logo')||'null');
+  if(savedPreset && presetAssets[savedPreset]){
+    selectPreset(savedPreset);
+  }else if(savedLogo){
+    logo=savedLogo;$('logoP').src=logo.data;$('logoP').style.display='block';
+  }else{
+    selectPreset('full');
+  }
+  const savedPad=JSON.parse(localStorage.getItem('payslip_pad')||'null');
+  if(savedPad){pad=savedPad;$('padP').src=pad.data;$('padP').style.display='block';}
+}catch(e){
+  selectPreset('full');
+}
+
+function words(n){
+  n=Math.round(n);if(n<=0)return'Zero';
+  const a=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'],
+  b=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+  const two=x=>x<20?a[x]:b[Math.floor(x/10)]+(x%10?' '+a[x%10]:'');
+  const three=x=>(x>=100?a[Math.floor(x/100)]+' Hundred'+(x%100?' ':''):'')+(x%100?two(x%100):'');
+  const o=[],cr=Math.floor(n/1e7),lk=Math.floor(n/1e5)%100,th=Math.floor(n/1e3)%100,h=n%1000;
+  if(cr)o.push(three(cr)+' Crore');if(lk)o.push(two(lk)+' Lakh');if(th)o.push(two(th)+' Thousand');if(h)o.push(three(h));
+  return o.join(' ');
+}
+
+function hexRgb(h){const n=parseInt(h.slice(1),16);return [n>>16&255,n>>8&255,n&255];}
+
+function makePad(d){
+  const W=210,L=15,R=195,c=hexRgb($('pc').value||'#1f3c88');
+  const addr=$('addr').value||'';
+  const affil=$('affil').value||'';
+  let y=12;
+  if($('wm').checked&&logo){
+    let w=105,h=w*logo.h/logo.w;if(h>105){h=105;w=h*logo.w/logo.h;}
+    d.setGState(new d.GState({opacity:0.07}));
+    d.addImage(logo.data,'PNG',(W-w)/2,(297-h)/2,w,h);
+    d.setGState(new d.GState({opacity:1}));
+  }
+  let tx=W/2;
+  if(logo){
+    let h=26,w=h*logo.w/logo.h;if(w>52){w=52;h=w*logo.h/logo.w;}
+    d.addImage(logo.data,'PNG',L,y,w,h);tx=L+w+(R-L-w)/2;
+  }
+  d.setFont('helvetica','bold');d.setFontSize(16);d.setTextColor(c[0],c[1],c[2]);
+  d.text($('school').value||'School Name',tx,y+7,{align:'center'});
+
+  let curY=y+12.5;
+  if(addr){
+    d.setFont('helvetica','normal');d.setFontSize(8.5);d.setTextColor(80);
+    const addrLines=d.splitTextToSize(addr,logo?130:175).slice(0,2);
+    d.text(addrLines,tx,curY,{align:'center'});
+    curY+=addrLines.length*4;
+  }
+  if(affil){
+    d.setFont('helvetica','bold');d.setFontSize(8.5);d.setTextColor(c[0],c[1],c[2]);
+    d.text(d.splitTextToSize(affil,logo?130:175).slice(0,2),tx,curY,{align:'center'});
+  }
+  y+=33;d.setDrawColor(c[0],c[1],c[2]);d.setLineWidth(0.9);d.line(L,y,R,y);
+  d.setLineWidth(0.25);d.line(L,y+1.6,R,y+1.6);
+
+  if($('ft').checked&&addr){
+    d.setLineWidth(0.5);d.line(L,281,R,281);d.setFontSize(8);d.setTextColor(80);
+    d.text(d.splitTextToSize(addr,R-L).slice(0,2),W/2,285,{align:'center'});
+  }
+  d.setLineWidth(0.2);d.setTextColor(20);return y+8;
+}
+
+function saveDoc(d,name){
+  d.save(name);
+  $('msg').textContent='PDF downloaded: '+name;
+}
+
+$('lpb').onclick=()=>{
+  const {jsPDF}=window.jspdf,d=new jsPDF({unit:'mm',format:'a4'});
+  if(pad)d.addImage(pad.data,pad.fmt,0,0,210,297);else makePad(d);
+  saveDoc(d,'Letterpad.pdf');
+};
+
+function getEmployeeEntries(){
+  return [...$('empGrid').children].map(box=>{
+    const lbl=box.querySelector('.emp-label-inp').value.trim();
+    const rawVal=box.querySelector('.emp-val-inp').value.trim();
+    let displayVal=rawVal;
+    if(box.querySelector('.emp-val-inp').type==='date' && /^\d{4}-\d{2}-\d{2}$/.test(rawVal)){
+      const [yy,mm,dd]=rawVal.split('-');
+      displayVal=`${dd}/${mm}/${yy}`;
+    }
+    return [lbl || 'Field', displayVal];
+  }).filter(x=>x[1]);
+}
+
+function getPayMonthText(){
+  const monthInput=[...$('empGrid').querySelectorAll('.emp-val-inp')].find(inp=>inp.type==='month');
+  const v=monthInput?monthInput.value:'';
+  if(!v) return '';
+  const dt=new Date(v+'-01');
+  return isNaN(dt.getTime()) ? v : dt.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+}
+
+function build(){
+  const {jsPDF}=window.jspdf,d=new jsPDF({unit:'mm',format:'a4'}),L=15,R=195,W=210;
+  const bot=297-(+$('bot').value||0);let y;
+  if(pad){d.addImage(pad.data,pad.fmt,0,0,210,297);y=+$('top').value||54;}
+  else{y=makePad(d);}
+
+  const mon=getPayMonthText();
+  d.setFillColor(232,236,248);d.rect(L,y,R-L,8,'F');d.setTextColor(20);d.setFont('helvetica','bold');d.setFontSize(12);
+  d.text('PAYSLIP'+(mon?' - '+mon.toUpperCase():''),W/2,y+5.7,{align:'center'});y+=10;
+
+  const info=getEmployeeEntries();
+  const earn=rows('earn'),ded=rows('ded'),n=Math.max(earn.length,ded.length,1);
+  const ir=Math.ceil(Math.max(info.length,1)/2);
+  let avail=bot-y-ir*6.5-10-(n+2)*6.5-18;let rh=6.5;if(avail<0)rh=Math.max(4.5,6.5+avail/(n+2+ir));
+
+  d.setDrawColor(150);d.setFontSize(9.5);d.rect(L,y,R-L,ir*rh+2);
+  info.forEach((x,i)=>{
+    const cx=i<ir?L+3:W/2+2,cy=y+1+(i%ir)*rh+rh*0.7;
+    d.setFont('helvetica','normal');d.setTextColor(90);
+    const shortLbl=d.splitTextToSize(x[0]+':',28)[0];
+    d.text(shortLbl,cx,cy);
+    d.setFont('helvetica','bold');d.setTextColor(20);
+    d.text(String(x[1]),cx+30,cy);
+  });
+  y+=ir*rh+6;
+
+  const cw=(R-L-4)/2,xs=[L,L+cw+4];
+  const cols=[
+    [$('earnColTitle').value.trim()||'Earnings', $('earnColAmt').value.trim()||'Amount (Rs.)', earn],
+    [$('dedColTitle').value.trim()||'Deductions', $('dedColAmt').value.trim()||'Amount (Rs.)', ded]
+  ];
+
+  cols.forEach(([t,amtHdr,l],k)=>{
+    const x0=xs[k];
+    d.setFillColor(232,236,248);d.rect(x0,y,cw,rh+1,'F');d.setFont('helvetica','bold');d.setTextColor(20);
+    d.text(t,x0+2,y+rh*0.75);d.text(amtHdr,x0+cw-2,y+rh*0.75,{align:'right'});
+    d.rect(x0,y,cw,(n+2)*rh+1);
+    l.forEach((r,i)=>{
+      const yy=y+rh+1+i*rh+rh*0.7;d.setFont('helvetica','normal');
+      d.text(r[0],x0+2,yy);d.text(fmt(r[1]),x0+cw-2,yy,{align:'right'});
+    });
+    const ty=y+rh+1+n*rh;d.line(x0,ty,x0+cw,ty);d.setFont('helvetica','bold');
+    d.text('Total '+t.toLowerCase(),x0+2,ty+rh*0.7);
+    d.text(fmt(l.reduce((s,r)=>s+r[1],0)),x0+cw-2,ty+rh*0.7,{align:'right'});
+  });
+
+  y+=(n+2)*rh+6;
+  const [te,td]=calc(),net=te-td;
+  d.setFillColor(232,236,248);d.rect(L,y,R-L,16,'F');d.rect(L,y,R-L,16);
+  d.setFontSize(12);d.text('NET PAY: Rs. '+fmt(net),L+3,y+7);
+  d.setFont('helvetica','normal');d.setFontSize(9);if(net>0)d.text('Rupees '+words(net)+' only',L+3,y+13);
+
+  return d;
+}
+
+$('gen').onclick=()=>{
+  const m=$('msg');m.textContent='';
+  const entries=getEmployeeEntries();
+  const empName=(entries[0]&&entries[0][1])||'Employee';
+  if(!rows('earn').length){m.textContent='Add at least one earning amount.';return;}
+  try{
+    localStorage.setItem('payslip_school',JSON.stringify({
+      n:$('school').value,
+      a:$('addr').value,
+      af:$('affil').value
+    }));
+  }catch(e){}
+  const monthInput=[...$('empGrid').querySelectorAll('.emp-val-inp')].find(inp=>inp.type==='month');
+  const monVal=monthInput?monthInput.value:'';
+  const d=build();
+  const name=('Payslip_'+empName.replace(/[^\w]+/g,'_')+'_'+(monVal||'')).replace(/_$/,'')+'.pdf';
+  saveDoc(d,name);
+};
+
+calc();
+</script>
+</body>
+</html>
