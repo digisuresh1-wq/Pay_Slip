@@ -3,21 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Payslip Generator - ABC English Medium High School</title>
+<title>Payslip &amp; Experience Certificate Generator - ABC English Medium High School</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
-:root{--bg:#f6f7fb;--card:#fff;--ink:#1c2130;--mut:#667085;--line:#dfe3ec;--acc:#2f5bea;--accink:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12141b;--card:#1b1f2a;--ink:#eceff6;--mut:#9aa3b5;--line:#2b3140;--acc:#6f93ff;--accink:#0c1020}}
-:root[data-theme="dark"]{--bg:#12141b;--card:#1b1f2a;--ink:#eceff6;--mut:#9aa3b5;--line:#2b3140;--acc:#6f93ff;--accink:#0c1020}
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1c2130;--mut:#667085;--line:#dfe3ec;--acc:#2f5bea;--acc2:#147a4b;--accink:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12141b;--card:#1b1f2a;--ink:#eceff6;--mut:#9aa3b5;--line:#2b3140;--acc:#6f93ff;--acc2:#24b47e;--accink:#0c1020}}
+:root[data-theme="dark"]{--bg:#12141b;--card:#1b1f2a;--ink:#eceff6;--mut:#9aa3b5;--line:#2b3140;--acc:#6f93ff;--acc2:#24b47e;--accink:#0c1020}
 html{color-scheme:light dark;scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:760px;margin:0 auto;padding:16px}
-h1{font-size:22px;margin:4px 0 14px}
+h1{font-size:22px;margin:4px 0 12px}
+.mode-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.mode-btn{padding:11px 14px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}
+.mode-btn.active{background:var(--acc);color:var(--accink);border-color:var(--acc)}
 section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
 h2{font-size:15px;margin:0 0 10px;color:var(--acc)}
 label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
-input{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit}
+input,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{min-height:92px;resize:vertical}
 .g{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
 .logo-picker{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
 .logo-card{border:2px solid var(--line);border-radius:11px;padding:8px;background:var(--bg);cursor:pointer;text-align:center;transition:border-color .15s,transform .15s}
@@ -34,20 +38,31 @@ input{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px
 .del-btn{background:transparent;border:1px solid var(--line);color:#d93848;padding:8px 10px;border-radius:8px;font-weight:700;line-height:1}
 .del-btn:hover{background:rgba(217,56,72,0.1)}
 .hint{font-size:12px;color:var(--mut);margin:4px 0 0}
-.up{display:flex;align-items:center;gap:10px;margin-top:6px}
-.up img{height:44px;max-width:120px;object-fit:contain;border:1px solid var(--line);border-radius:6px;background:#fff;display:none}
+.up{display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap}
+.up input[type="file"]{flex:1;min-width:190px}
+.up img{height:48px;max-width:130px;object-fit:contain;border:1px solid var(--line);border-radius:6px;background:#fff;display:none;padding:2px}
+.clr-btn{background:transparent;border:1px solid var(--line);color:var(--mut);padding:7px 10px;border-radius:8px;font-size:12px}
+.clr-btn:hover{border-color:#d93848;color:#d93848}
 button{font:inherit;border:0;border-radius:10px;padding:10px 14px;cursor:pointer}
 .sec{background:transparent;border:1px dashed var(--acc);color:var(--acc)}
-.pri{width:100%;background:var(--acc);color:var(--accink);font-weight:600;padding:14px;font-size:17px}
+.gen-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.pri{width:100%;background:var(--acc);color:var(--accink);font-weight:600;padding:14px;font-size:16px}
+.pri-cert{width:100%;background:var(--acc2);color:var(--accink);font-weight:600;padding:14px;font-size:16px}
 .tot{display:flex;justify-content:space-between;font-weight:600;border-top:1px solid var(--line);padding-top:8px;margin-top:6px}
 .net{font-size:19px;text-align:center;margin:4px 0 12px;font-weight:700;color:var(--acc)}
-#msg{text-align:center;color:var(--mut);font-size:13px;min-height:18px;margin-top:8px}
-@media (max-width:600px){.g,.logo-picker{grid-template-columns:1fr}}
+#msg{text-align:center;color:var(--mut);font-size:13px;min-height:18px;margin-top:10px}
+.hidden{display:none}
+@media (max-width:600px){.g,.logo-picker,.mode-bar,.gen-tabs{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <main>
-<h1>🧾 Payslip Generator</h1>
+<h1>🧾 School Document Generator</h1>
+
+<div class="mode-bar">
+  <button type="button" class="mode-btn active" id="tabPayslip">Payslip Details</button>
+  <button type="button" class="mode-btn" id="tabCert">Experience Certificate Details</button>
+</div>
 
 <section>
 <h2>1. School details &amp; logos</h2>
@@ -75,57 +90,108 @@ button{font:inherit;border:0;border-radius:10px;padding:10px 14px;cursor:pointer
 </div>
 
 <label>Or upload a custom logo</label>
-<div class="up"><input type="file" id="logoF" accept="image/*"><img id="logoP" alt="Logo preview"></div>
+<div class="up"><input type="file" id="logoF" accept="image/*"><img id="logoP" alt="Logo preview"><button type="button" class="clr-btn" id="clrLogo">Clear</button></div>
+
 <label>Letterpad (full A4 page image - optional)</label>
-<div class="up"><input type="file" id="padF" accept="image/*"><img id="padP" alt="Letterpad preview"></div>
+<div class="up"><input type="file" id="padF" accept="image/*"><img id="padP" alt="Letterpad preview"><button type="button" class="clr-btn" id="clrPad">Clear</button></div>
+
 <p class="hint">No letterpad image? Leave it empty: the app creates a letterpad automatically from your selected logo, school name, address, and CBSE affiliation.</p>
 <div class="g">
 <div><label for="pc">Letterpad colour</label><input id="pc" type="color" value="#1f3c88"></div>
 <div><label>Options</label><label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin:4px 0"><input type="checkbox" id="wm" checked style="width:auto">Logo watermark</label><label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin:4px 0"><input type="checkbox" id="ft" checked style="width:auto">Address in footer</label></div>
 </div>
 <button class="sec" type="button" id="lpb" style="width:100%;margin-top:10px">Download blank letterpad PDF</button>
-<label for="top">Payslip starts this far from top of page (mm)</label><input id="top" type="number" value="54" min="10" max="150">
+<label for="top">Content starts this far from top of page (mm)</label><input id="top" type="number" value="54" min="10" max="150">
 <label for="bot">Keep this much space at bottom (mm)</label><input id="bot" type="number" value="20" min="0" max="80">
 </section>
 
-<section>
-<h2>2. Employee details (Edit any column label or value)</h2>
-<div class="g" id="empGrid"></div>
-<button class="sec" type="button" id="addEmp" style="margin-top:10px">+ Add employee field</button>
-</section>
+<div id="payslipSections">
+  <section>
+  <h2>2. Employee details (Edit any column label or value)</h2>
+  <div class="g" id="empGrid"></div>
+  <button class="sec" type="button" id="addEmp" style="margin-top:10px">+ Add employee field</button>
+  </section>
 
-<section>
-<h2>3. Earnings (Edit column headings &amp; rows)</h2>
-<div class="col-head-row">
-  <input id="earnColTitle" class="col-head-inp" value="Earnings" placeholder="Earnings column heading">
-  <input id="earnColAmt" class="col-head-inp" value="Amount (Rs.)" placeholder="Amount column heading">
+  <section>
+  <h2>3. Earnings (Edit column headings &amp; rows)</h2>
+  <div class="col-head-row">
+    <input id="earnColTitle" class="col-head-inp" value="Earnings" placeholder="Earnings column heading">
+    <input id="earnColAmt" class="col-head-inp" value="Amount (Rs.)" placeholder="Amount column heading">
+  </div>
+  <div id="earn"></div>
+  <button class="sec" type="button" id="addE">+ Add earning</button>
+  <div class="tot"><span>Total earnings (Gross)</span><span id="te">0.00</span></div>
+  </section>
+
+  <section>
+  <h2>4. Deductions (Edit column headings &amp; rows)</h2>
+  <div class="col-head-row">
+    <input id="dedColTitle" class="col-head-inp" value="Deductions" placeholder="Deductions column heading">
+    <input id="dedColAmt" class="col-head-inp" value="Amount (Rs.)" placeholder="Amount column heading">
+  </div>
+  <div id="ded"></div>
+  <button class="sec" type="button" id="addD">+ Add deduction</button>
+  <div class="tot"><span>Total deductions</span><span id="td">0.00</span></div>
+  </section>
+
+  <div class="net">Net In-Hand Pay: Rs. <span id="np">0.00</span></div>
 </div>
-<div id="earn"></div>
-<button class="sec" type="button" id="addE">+ Add earning</button>
-<div class="tot"><span>Total earnings (Gross)</span><span id="te">0.00</span></div>
-</section>
+
+<div id="certSections" class="hidden">
+  <section>
+  <h2>2. Experience certificate details</h2>
+  <div class="g">
+    <div><label for="certDate">Certificate issue date</label><input id="certDate" type="date"></div>
+    <div><label for="certEmpId">Employee ID</label><input id="certEmpId" value="ABC-001125"></div>
+    <div><label for="certEmpName">Employee full name</label><input id="certEmpName" value="Avula Sureshkumar"></div>
+    <div><label for="certDesg">Designation / Job title</label><input id="certDesg" value="AI Faculty &amp; IT Coordinator"></div>
+    <div><label for="certDept">Department</label><input id="certDept" value="Artificial Intelligence &amp; IT"></div>
+    <div><label for="certStart">Tenure start date</label><input id="certStart" type="date" value="2025-06-01"></div>
+    <div><label for="certEnd">Tenure end date (or Present)</label><input id="certEnd" value="Present"></div>
+    <div><label for="certSignTitle">Signatory title</label><input id="certSignTitle" value="Principal / Authorised Signatory"></div>
+  </div>
+  <label for="certPoints">Key responsibilities &amp; achievements (one per line)</label>
+  <textarea id="certPoints">Teaching CBSE Artificial Intelligence (Subject Code 417) and computer/IT subjects effectively
+Managing and coordinating school AI/IT laboratory operations and digital academic workflows
+Demonstrating strong dedication, professionalism, and positive collaboration with students and faculty</textarea>
+  </section>
+</div>
 
 <section>
-<h2>4. Deductions (Edit column headings &amp; rows)</h2>
-<div class="col-head-row">
-  <input id="dedColTitle" class="col-head-inp" value="Deductions" placeholder="Deductions column heading">
-  <input id="dedColAmt" class="col-head-inp" value="Amount (Rs.)" placeholder="Amount column heading">
-</div>
-<div id="ded"></div>
-<button class="sec" type="button" id="addD">+ Add deduction</button>
-<div class="tot"><span>Total deductions</span><span id="td">0.00</span></div>
+<h2>5. Seal &amp; Signatures (Upload images for PDF)</h2>
+<label>School Seal</label>
+<div class="up"><input type="file" id="sealF" accept="image/*"><img id="sealP" alt="Seal preview"><button type="button" class="clr-btn" id="clrSeal">Clear</button></div>
+
+<label>Employee Signature</label>
+<div class="up"><input type="file" id="empSigF" accept="image/*"><img id="empSigP" alt="Employee signature preview"><button type="button" class="clr-btn" id="clrEmpSig">Clear</button></div>
+
+<label>Authorised Signatory Signature</label>
+<div class="up"><input type="file" id="authSigF" accept="image/*"><img id="authSigP" alt="Authorised signatory preview"><button type="button" class="clr-btn" id="clrAuthSig">Clear</button></div>
+<p class="hint">Upload PNG or JPG images of your school seal and signatures. They are saved in your browser for future documents.</p>
 </section>
 
-<div class="net">Net In-Hand Pay: Rs. <span id="np">0.00</span></div>
-<button class="pri" type="button" id="gen">⬇ Generate Payslip PDF</button>
+<div class="gen-tabs">
+  <button class="pri" type="button" id="genPayslipBtn">⬇ Generate Payslip PDF</button>
+  <button class="pri-cert" type="button" id="genCertBtn">⬇ Generate Experience Certificate PDF</button>
+</div>
 <div id="msg"></div>
 </main>
 
 <script>
 const $=id=>document.getElementById(id);
-let logo=null,pad=null;
+let logo=null,pad=null,sealImg=null,empSigImg=null,authSigImg=null;
 const presetAssets={};
 const fmt=n=>(+n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+function setMode(mode){
+  const isCert=mode==='cert';
+  $('tabPayslip').classList.toggle('active',!isCert);
+  $('tabCert').classList.toggle('active',isCert);
+  $('payslipSections').classList.toggle('hidden',isCert);
+  $('certSections').classList.toggle('hidden',!isCert);
+}
+$('tabPayslip').onclick=()=>setMode('payslip');
+$('tabCert').onclick=()=>setMode('cert');
 
 function bakePresetLogo(key, drawFn, w, h){
   const c=document.createElement('canvas');
@@ -328,6 +394,8 @@ document.querySelectorAll('.logo-card').forEach(card=>{
 
 const now=new Date();
 const defaultMonth=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+const defaultIsoDate=now.toISOString().slice(0,10);
+$('certDate').value=defaultIsoDate;
 
 function addEmpField(labelText, valText, inputType){
   const box=document.createElement('div');
@@ -415,19 +483,19 @@ function calc(){
 }
 document.addEventListener('input',calc);
 
-function loadImg(file,isPad){
+function loadImg(file,maxDim,whiteBg){
   return new Promise((res,rej)=>{
     const r=new FileReader();
     r.onerror=rej;
     r.onload=()=>{
       const im=new Image();im.onerror=rej;
       im.onload=()=>{
-        const s=Math.min(1,(isPad?1600:500)/Math.max(im.width,im.height)),c=document.createElement('canvas');
+        const s=Math.min(1,maxDim/Math.max(im.width,im.height)),c=document.createElement('canvas');
         c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
         const x=c.getContext('2d');
-        if(isPad){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);}
+        if(whiteBg){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);}
         x.drawImage(im,0,0,c.width,c.height);
-        res({data:c.toDataURL(isPad?'image/jpeg':'image/png',.92),w:c.width,h:c.height,fmt:isPad?'JPEG':'PNG'});
+        res({data:c.toDataURL(whiteBg?'image/jpeg':'image/png',.92),w:c.width,h:c.height,fmt:whiteBg?'JPEG':'PNG'});
       };
       im.src=r.result;
     };
@@ -435,23 +503,63 @@ function loadImg(file,isPad){
   });
 }
 
-function bindUp(fid,pid,isPad){
-  $(fid).onchange=async e=>{
+function setAssetState(target, obj, previewId, storageKey){
+  if(target==='pad') pad=obj;
+  else if(target==='seal') sealImg=obj;
+  else if(target==='empSig') empSigImg=obj;
+  else if(target==='authSig') authSigImg=obj;
+  else logo=obj;
+
+  const p=$(previewId);
+  if(obj){
+    p.src=obj.data;p.style.display='block';
+    try{localStorage.setItem(storageKey,JSON.stringify(obj));}catch(err){}
+  }else{
+    p.src='';p.style.display='none';
+    try{localStorage.removeItem(storageKey);}catch(err){}
+  }
+}
+
+function bindAssetUpload(fileId, target, previewId, storageKey, maxDim, whiteBg){
+  $(fileId).onchange=async e=>{
     const f=e.target.files[0];if(!f)return;
     try{
-      const o=await loadImg(f,isPad);
-      if(isPad){pad=o;try{localStorage.setItem('payslip_pad',JSON.stringify(o));}catch(err){}}
-      else{
-        logo=o;
+      const o=await loadImg(f,maxDim,whiteBg);
+      if(target==='logo'){
         document.querySelectorAll('.logo-card').forEach(c=>c.classList.remove('active'));
-        try{localStorage.setItem('payslip_logo',JSON.stringify(o));}catch(err){}
+        try{localStorage.removeItem('payslip_selected_preset');}catch(err){}
       }
-      const p=$(pid);p.src=o.data;p.style.display='block';
+      setAssetState(target,o,previewId,storageKey);
     }catch(err){$('msg').textContent='Could not read that image. Try a PNG or JPG.';}
   };
 }
-bindUp('logoF','logoP',false);
-bindUp('padF','padP',true);
+
+bindAssetUpload('logoF','logo','logoP','payslip_logo',500,false);
+bindAssetUpload('padF','pad','padP','payslip_pad',1600,true);
+bindAssetUpload('sealF','seal','sealP','payslip_seal',450,false);
+bindAssetUpload('empSigF','empSig','empSigP','payslip_emp_sig',450,false);
+bindAssetUpload('authSigF','authSig','authSigP','payslip_auth_sig',450,false);
+
+$('clrLogo').onclick=()=>{
+  $('logoF').value='';
+  selectPreset('full');
+};
+$('clrPad').onclick=()=>{
+  $('padF').value='';
+  setAssetState('pad',null,'padP','payslip_pad');
+};
+$('clrSeal').onclick=()=>{
+  $('sealF').value='';
+  setAssetState('seal',null,'sealP','payslip_seal');
+};
+$('clrEmpSig').onclick=()=>{
+  $('empSigF').value='';
+  setAssetState('empSig',null,'empSigP','payslip_emp_sig');
+};
+$('clrAuthSig').onclick=()=>{
+  $('authSigF').value='';
+  setAssetState('authSig',null,'authSigP','payslip_auth_sig');
+};
 
 try{
   const s=JSON.parse(localStorage.getItem('payslip_school')||'null');
@@ -465,12 +573,21 @@ try{
   if(savedPreset && presetAssets[savedPreset]){
     selectPreset(savedPreset);
   }else if(savedLogo){
-    logo=savedLogo;$('logoP').src=logo.data;$('logoP').style.display='block';
+    setAssetState('logo',savedLogo,'logoP','payslip_logo');
   }else{
     selectPreset('full');
   }
   const savedPad=JSON.parse(localStorage.getItem('payslip_pad')||'null');
-  if(savedPad){pad=savedPad;$('padP').src=pad.data;$('padP').style.display='block';}
+  if(savedPad) setAssetState('pad',savedPad,'padP','payslip_pad');
+
+  const savedSeal=JSON.parse(localStorage.getItem('payslip_seal')||'null');
+  if(savedSeal) setAssetState('seal',savedSeal,'sealP','payslip_seal');
+
+  const savedEmpSig=JSON.parse(localStorage.getItem('payslip_emp_sig')||'null');
+  if(savedEmpSig) setAssetState('empSig',savedEmpSig,'empSigP','payslip_emp_sig');
+
+  const savedAuthSig=JSON.parse(localStorage.getItem('payslip_auth_sig')||'null');
+  if(savedAuthSig) setAssetState('authSig',savedAuthSig,'authSigP','payslip_auth_sig');
 }catch(e){
   selectPreset('full');
 }
@@ -539,15 +656,20 @@ $('lpb').onclick=()=>{
   saveDoc(d,'Letterpad.pdf');
 };
 
+function formatDisplayDate(raw){
+  if(!raw) return '';
+  if(/^\d{4}-\d{2}-\d{2}$/.test(raw)){
+    const [yy,mm,dd]=raw.split('-');
+    return `${dd}/${mm}/${yy}`;
+  }
+  return raw;
+}
+
 function getEmployeeEntries(){
   return [...$('empGrid').children].map(box=>{
     const lbl=box.querySelector('.emp-label-inp').value.trim();
     const rawVal=box.querySelector('.emp-val-inp').value.trim();
-    let displayVal=rawVal;
-    if(box.querySelector('.emp-val-inp').type==='date' && /^\d{4}-\d{2}-\d{2}$/.test(rawVal)){
-      const [yy,mm,dd]=rawVal.split('-');
-      displayVal=`${dd}/${mm}/${yy}`;
-    }
+    const displayVal=box.querySelector('.emp-val-inp').type==='date' ? formatDisplayDate(rawVal) : rawVal;
     return [lbl || 'Field', displayVal];
   }).filter(x=>x[1]);
 }
@@ -560,7 +682,39 @@ function getPayMonthText(){
   return isNaN(dt.getTime()) ? v : dt.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
 }
 
-function build(){
+function fitImageBox(imgObj, maxW, maxH){
+  let w=maxW, h=w*imgObj.h/imgObj.w;
+  if(h>maxH){h=maxH;w=h*imgObj.w/imgObj.h;}
+  return {w,h};
+}
+
+function drawSealAndSignatures(d, L, R, y, bot){
+  const maxBoxH=Math.max(12,Math.min(24,bot-y-2));
+  if(empSigImg){
+    const sz=fitImageBox(empSigImg,45,maxBoxH);
+    d.addImage(empSigImg.data,empSigImg.fmt,L+2,y+(maxBoxH-sz.h)/2,sz.w,sz.h);
+  }
+  if(sealImg){
+    const sz=fitImageBox(sealImg,26,maxBoxH);
+    d.addImage(sealImg.data,sealImg.fmt,R-sz.w-46,y+(maxBoxH-sz.h)/2,sz.w,sz.h);
+  }
+  if(authSigImg){
+    const sz=fitImageBox(authSigImg,42,maxBoxH);
+    d.addImage(authSigImg.data,authSigImg.fmt,R-sz.w-2,y+(maxBoxH-sz.h)/2,sz.w,sz.h);
+  }
+}
+
+function saveSchoolPrefs(){
+  try{
+    localStorage.setItem('payslip_school',JSON.stringify({
+      n:$('school').value,
+      a:$('addr').value,
+      af:$('affil').value
+    }));
+  }catch(e){}
+}
+
+function buildPayslip(){
   const {jsPDF}=window.jspdf,d=new jsPDF({unit:'mm',format:'a4'}),L=15,R=195,W=210;
   const bot=297-(+$('bot').value||0);let y;
   if(pad){d.addImage(pad.data,pad.fmt,0,0,210,297);y=+$('top').value||54;}
@@ -573,7 +727,7 @@ function build(){
   const info=getEmployeeEntries();
   const earn=rows('earn'),ded=rows('ded'),n=Math.max(earn.length,ded.length,1);
   const ir=Math.ceil(Math.max(info.length,1)/2);
-  let avail=bot-y-ir*6.5-10-(n+2)*6.5-18;let rh=6.5;if(avail<0)rh=Math.max(4.5,6.5+avail/(n+2+ir));
+  let avail=bot-y-ir*6.5-10-(n+2)*6.5-24;let rh=6.5;if(avail<0)rh=Math.max(4.5,6.5+avail/(n+2+ir));
 
   d.setDrawColor(150);d.setFontSize(9.5);d.rect(L,y,R-L,ir*rh+2);
   info.forEach((x,i)=>{
@@ -612,26 +766,111 @@ function build(){
   d.setFontSize(12);d.text('NET PAY: Rs. '+fmt(net),L+3,y+7);
   d.setFont('helvetica','normal');d.setFontSize(9);if(net>0)d.text('Rupees '+words(net)+' only',L+3,y+13);
 
+  y+=20;
+  drawSealAndSignatures(d,L,R,y,bot);
   return d;
 }
 
-$('gen').onclick=()=>{
+function buildCertificate(){
+  const {jsPDF}=window.jspdf,d=new jsPDF({unit:'mm',format:'a4'}),L=15,R=195,W=210,maxW=R-L;
+  const bot=297-(+$('bot').value||0);let y;
+  if(pad){d.addImage(pad.data,pad.fmt,0,0,210,297);y=+$('top').value||54;}
+  else{y=makePad(d);}
+
+  const schoolName=($('school').value||'ABC ENGLISH MEDIUM HIGH SCHOOL').trim();
+  const empName=($('certEmpName').value||'Employee').trim();
+  const empId=($('certEmpId').value||'').trim();
+  const desg=($('certDesg').value||'Staff Member').trim();
+  const dept=($('certDept').value||'').trim();
+  const issueDate=formatDisplayDate($('certDate').value.trim()) || formatDisplayDate(defaultIsoDate);
+  const startDate=formatDisplayDate($('certStart').value.trim()) || 'Start Date';
+  const endDate=formatDisplayDate($('certEnd').value.trim()) || 'Present';
+  const signTitle=($('certSignTitle').value||'Authorised Signatory').trim();
+  const bullets=$('certPoints').value.split('\n').map(s=>s.trim()).filter(Boolean);
+
+  d.setFont('helvetica','bold');d.setFontSize(13.5);d.setTextColor(25,35,60);
+  d.text('EXPERIENCE CERTIFICATE',W/2,y+4,{align:'center'});
+  y+=12;
+
+  d.setFont('helvetica','normal');d.setFontSize(10);d.setTextColor(40);
+  d.text('Date: '+issueDate,L,y);
+  if(empId){
+    d.text('Emp ID: '+empId,R,y,{align:'right'});
+  }
+  y+=8;
+
+  d.setFont('helvetica','bold');
+  d.text('To Whom It May Concern,',L,y);
+  y+=7;
+
+  const deptPhrase=dept ? ` (${dept} Department)` : '';
+  const p1=`This is to certify that ${empName} has served with ${schoolName}${deptPhrase} as ${desg} from ${startDate} to ${endDate}.`;
+  const p1Lines=d.splitTextToSize(p1,maxW);
+  d.setFont('helvetica','normal');
+  d.text(p1Lines,L,y);
+  y+=p1Lines.length*5+3;
+
+  const p2=`During their tenure with our institution, ${empName} has consistently demonstrated dedication, professionalism, and strong commitment in their role. Their contributions have been valuable to our academic and administrative initiatives.`;
+  const p2Lines=d.splitTextToSize(p2,maxW);
+  d.text(p2Lines,L,y);
+  y+=p2Lines.length*5+4;
+
+  if(bullets.length){
+    d.setFont('helvetica','bold');
+    d.text(`Key responsibilities and contributions during ${empName}'s tenure include:`,L,y);
+    y+=5.5;
+    d.setFont('helvetica','normal');
+    bullets.forEach(b=>{
+      const bLines=d.splitTextToSize('•  '+b,maxW-4);
+      d.text(bLines,L+2,y);
+      y+=bLines.length*4.8+1.5;
+    });
+    y+=2;
+  }
+
+  const p3=`We wish ${empName} continued success and all the very best in future endeavors.`;
+  const p3Lines=d.splitTextToSize(p3,maxW);
+  d.text(p3Lines,L,y);
+  y+=p3Lines.length*5+6;
+
+  d.setFont('helvetica','bold');
+  d.text('Sincerely,',L,y);
+  y+=6;
+  d.setFont('helvetica','normal');
+  d.text(signTitle,L,y);
+  d.text(schoolName,L,y+5);
+
+  const mediaY=Math.max(y+12,bot-28);
+  drawSealAndSignatures(d,L,R,mediaY,bot);
+  return d;
+}
+
+$('genPayslipBtn').onclick=()=>{
   const m=$('msg');m.textContent='';
+  saveSchoolPrefs();
   const entries=getEmployeeEntries();
   const empName=(entries[0]&&entries[0][1])||'Employee';
   if(!rows('earn').length){m.textContent='Add at least one earning amount.';return;}
-  try{
-    localStorage.setItem('payslip_school',JSON.stringify({
-      n:$('school').value,
-      a:$('addr').value,
-      af:$('affil').value
-    }));
-  }catch(e){}
   const monthInput=[...$('empGrid').querySelectorAll('.emp-val-inp')].find(inp=>inp.type==='month');
   const monVal=monthInput?monthInput.value:'';
-  const d=build();
+  const d=buildPayslip();
   const name=('Payslip_'+empName.replace(/[^\w]+/g,'_')+'_'+(monVal||'')).replace(/_$/,'')+'.pdf';
   saveDoc(d,name);
+};
+
+$('genCertBtn').onclick=()=>{
+  const m=$('msg');m.textContent='';
+  saveSchoolPrefs();
+  const empName=($('certEmpName').value||'').trim();
+  if(!empName){
+    setMode('cert');
+    m.textContent='Please enter the employee full name.';
+    $('certEmpName').focus();
+    return;
+  }
+  const d=buildCertificate();
+  const fname='Experience_Certificate_'+empName.replace(/[^\w]+/g,'_')+'.pdf';
+  saveDoc(d,fname);
 };
 
 calc();
